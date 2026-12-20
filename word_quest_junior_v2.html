@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#263b57">
+<title>Word Quest｜英文單字冒險</title>
+<style>
+:root{--navy:#263b57;--blue:#527da8;--cream:#fff9ed;--gold:#f2c66d;--ink:#263447;--muted:#718096;--green:#39866a;--red:#c75c5c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#eaf1f8,#fff7e9);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{background:var(--navy);color:white;padding:22px 18px 26px;border-radius:0 0 28px 28px}
+.wrap{max-width:760px;margin:auto;padding:0 16px 34px}h1{font-size:25px;margin:0 0 5px;letter-spacing:.4px}.sub{opacity:.82;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}.stat{background:#ffffff18;border:1px solid #ffffff30;border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:21px}.stat span{font-size:11px;opacity:.85}
+main{margin-top:17px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tab{flex:1;border:0;border-radius:12px;padding:12px 7px;background:#dce6f0;color:var(--navy);font-weight:700;font-size:14px}.tab.active{background:var(--navy);color:white}
+.panel{background:white;border:1px solid #e6eaf0;border-radius:20px;padding:18px;box-shadow:0 8px 24px #24364b0d}
+.kicker{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:1px}.word{font-size:36px;font-weight:800;color:var(--navy);margin:12px 0 2px;overflow-wrap:anywhere}.phonetic{color:var(--blue);font-size:14px}.pos{display:inline-block;background:#eef4fa;color:#456889;padding:5px 9px;border-radius:20px;font-size:12px;margin-top:10px}
+.prompt{margin:20px 0 12px;font-weight:700}.choices{display:grid;gap:10px}.choice{width:100%;border:1.5px solid #dce4ed;background:#fbfcfe;border-radius:13px;padding:14px;text-align:left;font-size:16px;color:var(--ink);font-weight:600}.choice:disabled{opacity:1}.choice.correct{border-color:var(--green);background:#eaf6f0;color:#23684f}.choice.wrong{border-color:var(--red);background:#fff0ef;color:#a43f3f}
+.feedback{margin-top:14px;padding:13px;border-radius:13px;background:#f5f7fa;font-size:14px;line-height:1.6}.feedback.good{background:#edf7f1}.feedback.bad{background:#fff1ef}.example{margin-top:9px;color:#536274;font-size:13px}
+.primary,.secondary{border:0;border-radius:12px;padding:13px 16px;font-weight:750;font-size:15px}.primary{background:var(--navy);color:white;width:100%;margin-top:14px}.secondary{background:#e9eff6;color:var(--navy)}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.progressbar{height:8px;background:#edf0f4;border-radius:20px;overflow:hidden;margin:10px 0 16px}.progressbar i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+.small{font-size:12px;color:var(--muted);line-height:1.6}.section-title{font-size:18px;font-weight:800;margin:0 0 12px;color:var(--navy)}
+.list{display:grid;gap:10px}.item{border:1px solid #e8edf2;border-radius:14px;padding:13px}.itemtop{display:flex;justify-content:space-between;gap:8px;align-items:center}.itemword{font-weight:800;color:var(--navy);font-size:17px}.tag{font-size:11px;border-radius:20px;padding:4px 8px;background:#f3f0e8;color:#82652b;white-space:nowrap}.item p{margin:6px 0 0;font-size:13px;color:#586779;line-height:1.5}.empty{text-align:center;color:var(--muted);padding:35px 10px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filters button{border:0;border-radius:20px;padding:8px 12px;background:#edf1f5;color:#526274;font-size:12px}.filters button.active{background:var(--navy);color:white}
+.daily-panel{background:#fff;border:1px solid #e6eaf0;border-radius:18px;padding:15px;margin:0 0 14px}
+.daily-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.daily-head h2{font-size:16px;margin:0;color:var(--navy)}
+.daily-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.daily-stat{background:#f4f7fa;border-radius:12px;padding:9px 3px;text-align:center}
+.daily-stat b{display:block;font-size:20px;color:var(--navy)}
+.daily-stat span{font-size:10px;color:#718096}
+.search-input{width:100%;border:1px solid #dce4ed;border-radius:12px;padding:11px;font-size:15px;margin:3px 0 10px}
+.item-actions{display:flex;align-items:center;gap:6px}
+.icon-btn{border:1px solid #e2e8ef;background:#f7f9fb;color:var(--navy);border-radius:10px;padding:7px 9px;font-size:13px;font-weight:700}
+.icon-btn.star{font-size:19px;padding:5px 9px;color:#c49a35;background:#fffaf0;border-color:#f2e2b9}
+.icon-btn.star.off{color:#9aa6b2;background:#f7f9fb;border-color:#e2e8ef}
+.memory-count{font-size:11px;color:#6c7c8d;background:#f0f4f8;padding:5px 7px;border-radius:20px;white-space:nowrap}
+@media(max-width:390px){.daily-grid{gap:4px}.daily-stat b{font-size:17px}.daily-stat span{font-size:9px}}
+.footer{text-align:center;margin-top:18px;color:#8190a0;font-size:11px}
+@media(min-width:600px){.panel{padding:24px}.word{font-size:44px}.choices{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🗺️ Word Quest 英文單字冒險</h1><div class="sub">從一個單字開始，慢慢累積你的英文能力！</div>
+<div class="stats">
+<div class="stat"><b id="xp">0</b><span>經驗值 XP</span></div>
+<div class="stat"><b id="answered">0</b><span>累積答題</span></div>
+<div class="stat"><b id="mastered">0</b><span>答對單字數</span></div>
+</div></div></header>
+<main class="wrap">
+<nav class="tabs">
+<button class="tab active" data-tab="quiz">⚔️ 單字挑戰</button>
+<button class="tab" data-tab="wrong">📕 錯題本 <span id="wrongCount">0</span></button>
+<button class="tab" data-tab="library">📚 單字庫</button>
+</nav>
+<section class="daily-panel">
+  <div class="daily-head"><h2>🌱 今日學習進度</h2><span id="todayDate" class="small"></span></div>
+  <div class="daily-grid">
+    <div class="daily-stat"><b id="todayAnswered">0</b><span>今日答題</span></div>
+    <div class="daily-stat"><b id="todayCorrect">0</b><span>今日答對</span></div>
+    <div class="daily-stat"><b id="todayMemorized">0</b><span>背誦單字</span></div>
+    <div class="daily-stat"><b id="todayFavorites">0</b><span>今日收藏</span></div>
+  </div>
+</section>
+<section id="quiz" class="panel">
+<div class="kicker" id="roundLabel">LEVEL 1 · 英文選中文</div>
+<div class="progressbar"><i id="progress"></i></div>
+<div id="questionArea">
+<div class="word" id="word">Ready?</div>
+<div class="phonetic" id="phonetic">KK 音標</div>
+<div class="pos" id="pos">詞性</div>
+<div class="prompt">請選出這個英文單字的正確中文意思：</div>
+<div class="choices" id="choices"></div>
+<div id="feedback"></div>
+<button class="primary" id="next" hidden>下一題 →</button>
+</div>
+<div id="roundEnd" hidden></div>
+</section>
+<section id="wrong" class="panel" hidden>
+<h2 class="section-title">📕 我的錯題本</h2>
+<p class="small">每個單字只保留一筆紀錄；再次答錯會累計次數。答對後可標記為已熟悉。</p>
+<div class="filters" id="wrongFilters">
+<button class="active" data-filter="all">全部</button><button data-filter="review">待複習</button><button data-filter="mastered">已熟悉</button>
+</div>
+<div id="wrongList" class="list"></div>
+</section>
+<section id="library" class="panel" hidden>
+<h2 class="section-title">📚 單字資料庫</h2>
+<p class="small" id="librarySummary"></p>
+<input id="librarySearch" class="search-input" type="search" placeholder="搜尋英文或中文單字…">
+<div class="filters" id="libraryFolders"><button class="active" data-folder="all">全部單字</button><button data-folder="favorites">⭐ 我的收藏 <span id="favoriteCount">0</span></button></div>
+<div class="filters" id="levelFilters"><button class="active" data-level="0">全部程度</button><button data-level="1">入門</button><button data-level="2">基礎</button><button data-level="3">進階</button></div>
+<div id="libraryList" class="list"></div>
+</section>
+<div class="footer">學習紀錄只保存在目前裝置的瀏覽器中。若清除 Safari 網站資料，紀錄可能會消失。</div>
+</main>
+<script>
+const WORDS = [{"id": 1, "word": "about", "kk": "əˈbaʊt", "pos": "prep./adv.", "zh": "關於；大約", "example": "This book is about animals.", "translation": "這本書是關於動物的。", "level": 1, "topic": "日常"}, {"id": 2, "word": "above", "kk": "əˈbʌv", "pos": "prep./adv.", "zh": "在……上方", "example": "The clock is above the door.", "translation": "時鐘在門的上方。", "level": 1, "topic": "位置"}, {"id": 3, "word": "after", "kk": "ˈæftɚ", "pos": "prep./conj.", "zh": "在……之後", "example": "We play basketball after school.", "translation": "我們放學後打籃球。", "level": 1, "topic": "時間"}, {"id": 4, "word": "again", "kk": "əˈɡɛn", "pos": "adv.", "zh": "再一次；又", "example": "Please say it again.", "translation": "請再說一次。", "level": 1, "topic": "日常"}, {"id": 5, "word": "always", "kk": "ˈɔlwez", "pos": "adv.", "zh": "總是；一直", "example": "She always gets up early.", "translation": "她總是很早起床。", "level": 1, "topic": "日常"}, {"id": 6, "word": "animal", "kk": "ˈænəməl", "pos": "n.", "zh": "動物", "example": "A panda is a cute animal.", "translation": "熊貓是一種可愛的動物。", "level": 1, "topic": "自然"}, {"id": 7, "word": "answer", "kk": "ˈænsɚ", "pos": "n./v.", "zh": "答案；回答", "example": "Can you answer this question?", "translation": "你能回答這個問題嗎？", "level": 1, "topic": "學校"}, {"id": 8, "word": "apple", "kk": "ˈæpəl", "pos": "n.", "zh": "蘋果", "example": "I eat an apple every day.", "translation": "我每天吃一顆蘋果。", "level": 1, "topic": "食物"}, {"id": 9, "word": "April", "kk": "ˈeprəl", "pos": "n.", "zh": "四月", "example": "My birthday is in April.", "translation": "我的生日在四月。", "level": 1, "topic": "時間"}, {"id": 10, "word": "around", "kk": "əˈraʊnd", "pos": "prep./adv.", "zh": "在……周圍；大約", "example": "There are trees around the house.", "translation": "房子周圍有樹。", "level": 1, "topic": "位置"}, {"id": 11, "word": "arrive", "kk": "əˈraɪv", "pos": "v.", "zh": "抵達", "example": "We arrive at school at eight.", "translation": "我們八點到學校。", "level": 2, "topic": "交通"}, {"id": 12, "word": "artist", "kk": "ˈɑrtɪst", "pos": "n.", "zh": "藝術家", "example": "My aunt is an artist.", "translation": "我阿姨是一位藝術家。", "level": 2, "topic": "職業"}, {"id": 13, "word": "August", "kk": "ˈɔɡəst", "pos": "n.", "zh": "八月", "example": "It is very hot in August.", "translation": "八月非常熱。", "level": 1, "topic": "時間"}, {"id": 14, "word": "away", "kk": "əˈwe", "pos": "adv.", "zh": "離開；遠離", "example": "Please stay away from the fire.", "translation": "請遠離火源。", "level": 2, "topic": "日常"}, {"id": 15, "word": "beautiful", "kk": "ˈbjutəfəl", "pos": "adj.", "zh": "美麗的；漂亮的", "example": "The flowers are beautiful.", "translation": "這些花很漂亮。", "level": 1, "topic": "形容詞"}, {"id": 16, "word": "because", "kk": "bɪˈkɔz", "pos": "conj.", "zh": "因為", "example": "I stayed home because it rained.", "translation": "因為下雨，我待在家裡。", "level": 1, "topic": "連接詞"}, {"id": 17, "word": "become", "kk": "bɪˈkʌm", "pos": "v.", "zh": "變成；成為", "example": "He wants to become a doctor.", "translation": "他想成為一名醫生。", "level": 2, "topic": "動作"}, {"id": 18, "word": "before", "kk": "bɪˈfɔr", "pos": "prep./conj.", "zh": "在……之前", "example": "Wash your hands before dinner.", "translation": "晚餐前要洗手。", "level": 1, "topic": "時間"}, {"id": 19, "word": "begin", "kk": "bɪˈɡɪn", "pos": "v.", "zh": "開始", "example": "The class begins at nine.", "translation": "課程九點開始。", "level": 1, "topic": "動作"}, {"id": 20, "word": "behind", "kk": "bɪˈhaɪnd", "pos": "prep./adv.", "zh": "在……後面", "example": "The cat is behind the sofa.", "translation": "貓在沙發後面。", "level": 1, "topic": "位置"}, {"id": 21, "word": "believe", "kk": "bɪˈliv", "pos": "v.", "zh": "相信", "example": "I believe you.", "translation": "我相信你。", "level": 2, "topic": "感受"}, {"id": 22, "word": "borrow", "kk": "ˈbɑro", "pos": "v.", "zh": "借入", "example": "May I borrow your pencil?", "translation": "我可以借你的鉛筆嗎？", "level": 2, "topic": "學校"}, {"id": 23, "word": "breakfast", "kk": "ˈbrɛkfəst", "pos": "n.", "zh": "早餐", "example": "I have eggs for breakfast.", "translation": "我早餐吃蛋。", "level": 1, "topic": "食物"}, {"id": 24, "word": "bring", "kk": "brɪŋ", "pos": "v.", "zh": "帶來", "example": "Please bring your book tomorrow.", "translation": "請明天把書帶來。", "level": 1, "topic": "動作"}, {"id": 25, "word": "busy", "kk": "ˈbɪzɪ", "pos": "adj.", "zh": "忙碌的", "example": "My mother is busy today.", "translation": "我媽媽今天很忙。", "level": 1, "topic": "形容詞"}, {"id": 26, "word": "but", "kk": "bʌt", "pos": "conj.", "zh": "但是", "example": "I am tired, but I am happy.", "translation": "我很累，但是我很開心。", "level": 1, "topic": "連接詞"}, {"id": 27, "word": "buy", "kk": "baɪ", "pos": "v.", "zh": "買", "example": "I want to buy a new bag.", "translation": "我想買一個新包包。", "level": 1, "topic": "購物"}, {"id": 28, "word": "careful", "kk": "ˈkɛrfəl", "pos": "adj.", "zh": "小心的；仔細的", "example": "Be careful when you cross the street.", "translation": "過馬路時要小心。", "level": 2, "topic": "形容詞"}, {"id": 29, "word": "carry", "kk": "ˈkærɪ", "pos": "v.", "zh": "搬；提；攜帶", "example": "Can you carry this box?", "translation": "你可以搬這個箱子嗎？", "level": 2, "topic": "動作"}, {"id": 30, "word": "catch", "kk": "kætʃ", "pos": "v.", "zh": "接住；抓住；趕上", "example": "He can catch the ball.", "translation": "他接得到球。", "level": 2, "topic": "動作"}, {"id": 31, "word": "celebrate", "kk": "ˈsɛləˌbret", "pos": "v.", "zh": "慶祝", "example": "We celebrate her birthday tonight.", "translation": "我們今晚慶祝她的生日。", "level": 3, "topic": "活動"}, {"id": 32, "word": "center", "kk": "ˈsɛntɚ", "pos": "n.", "zh": "中心", "example": "The library is in the center of town.", "translation": "圖書館在鎮中心。", "level": 2, "topic": "地點"}, {"id": 33, "word": "change", "kk": "tʃendʒ", "pos": "n./v.", "zh": "改變；更換", "example": "The weather may change tomorrow.", "translation": "明天天氣可能會改變。", "level": 2, "topic": "動作"}, {"id": 34, "word": "cheap", "kk": "tʃip", "pos": "adj.", "zh": "便宜的", "example": "This shirt is cheap.", "translation": "這件襯衫很便宜。", "level": 1, "topic": "購物"}, {"id": 35, "word": "choose", "kk": "tʃuz", "pos": "v.", "zh": "選擇", "example": "You can choose one book.", "translation": "你可以選一本書。", "level": 2, "topic": "動作"}, {"id": 36, "word": "city", "kk": "ˈsɪtɪ", "pos": "n.", "zh": "城市", "example": "Taipei is a big city.", "translation": "台北是一座大城市。", "level": 1, "topic": "地點"}, {"id": 37, "word": "climb", "kk": "klaɪm", "pos": "v.", "zh": "攀爬", "example": "The boy can climb the tree.", "translation": "那個男孩會爬樹。", "level": 2, "topic": "動作"}, {"id": 38, "word": "cloudy", "kk": "ˈklaʊdɪ", "pos": "adj.", "zh": "多雲的", "example": "It is cloudy today.", "translation": "今天多雲。", "level": 1, "topic": "天氣"}, {"id": 39, "word": "collect", "kk": "kəˈlɛkt", "pos": "v.", "zh": "收集", "example": "I collect stamps.", "translation": "我收集郵票。", "level": 2, "topic": "興趣"}, {"id": 40, "word": "comfortable", "kk": "ˈkʌmfɚtəbəl", "pos": "adj.", "zh": "舒適的", "example": "This chair is comfortable.", "translation": "這張椅子很舒適。", "level": 3, "topic": "形容詞"}, {"id": 41, "word": "continue", "kk": "kənˈtɪnju", "pos": "v.", "zh": "繼續", "example": "Please continue your work.", "translation": "請繼續你的工作。", "level": 3, "topic": "動作"}, {"id": 42, "word": "country", "kk": "ˈkʌntrɪ", "pos": "n.", "zh": "國家；鄉村", "example": "Taiwan is a beautiful country.", "translation": "台灣是個美麗的地方。", "level": 1, "topic": "地點"}, {"id": 43, "word": "cousin", "kk": "ˈkʌzən", "pos": "n.", "zh": "堂／表兄弟姊妹", "example": "My cousin lives in Tainan.", "translation": "我的表親住在台南。", "level": 2, "topic": "家庭"}, {"id": 44, "word": "dangerous", "kk": "ˈdendʒərəs", "pos": "adj.", "zh": "危險的", "example": "It is dangerous to play in the street.", "translation": "在街上玩很危險。", "level": 2, "topic": "形容詞"}, {"id": 45, "word": "decide", "kk": "dɪˈsaɪd", "pos": "v.", "zh": "決定", "example": "We need to decide now.", "translation": "我們現在需要做決定。", "level": 2, "topic": "思考"}, {"id": 46, "word": "delicious", "kk": "dɪˈlɪʃəs", "pos": "adj.", "zh": "美味的", "example": "The soup is delicious.", "translation": "這碗湯很好喝。", "level": 2, "topic": "食物"}, {"id": 47, "word": "different", "kk": "ˈdɪfərənt", "pos": "adj.", "zh": "不同的", "example": "The two answers are different.", "translation": "這兩個答案不同。", "level": 1, "topic": "形容詞"}, {"id": 48, "word": "difficult", "kk": "ˈdɪfɪˌkəlt", "pos": "adj.", "zh": "困難的", "example": "This question is difficult.", "translation": "這題很難。", "level": 1, "topic": "形容詞"}, {"id": 49, "word": "during", "kk": "ˈdʊrɪŋ", "pos": "prep.", "zh": "在……期間", "example": "Do not talk during the movie.", "translation": "看電影時不要說話。", "level": 2, "topic": "時間"}, {"id": 50, "word": "early", "kk": "ˈɝlɪ", "pos": "adj./adv.", "zh": "早的；提早地", "example": "I get up early every day.", "translation": "我每天都早起。", "level": 1, "topic": "時間"}, {"id": 51, "word": "easy", "kk": "ˈizɪ", "pos": "adj.", "zh": "容易的", "example": "The test is easy.", "translation": "這次考試很簡單。", "level": 1, "topic": "形容詞"}, {"id": 52, "word": "enough", "kk": "ɪˈnʌf", "pos": "adj./adv.", "zh": "足夠的；足夠地", "example": "We have enough food.", "translation": "我們有足夠的食物。", "level": 2, "topic": "形容詞"}, {"id": 53, "word": "enjoy", "kk": "ɪnˈdʒɔɪ", "pos": "v.", "zh": "享受；喜歡", "example": "I enjoy reading books.", "translation": "我喜歡閱讀。", "level": 1, "topic": "感受"}, {"id": 54, "word": "excited", "kk": "ɪkˈsaɪtɪd", "pos": "adj.", "zh": "興奮的", "example": "The children are excited about the trip.", "translation": "孩子們對這趟旅行感到興奮。", "level": 2, "topic": "感受"}, {"id": 55, "word": "expensive", "kk": "ɪkˈspɛnsɪv", "pos": "adj.", "zh": "昂貴的", "example": "That watch is too expensive.", "translation": "那支手錶太貴了。", "level": 2, "topic": "購物"}, {"id": 56, "word": "famous", "kk": "ˈfeməs", "pos": "adj.", "zh": "有名的", "example": "This place is famous for its food.", "translation": "這個地方以美食聞名。", "level": 2, "topic": "形容詞"}, {"id": 57, "word": "February", "kk": "ˈfɛbrʊˌɛrɪ", "pos": "n.", "zh": "二月", "example": "February is a short month.", "translation": "二月是個比較短的月份。", "level": 1, "topic": "時間"}, {"id": 58, "word": "finish", "kk": "ˈfɪnɪʃ", "pos": "v.", "zh": "完成；結束", "example": "I finish my homework at six.", "translation": "我六點寫完作業。", "level": 1, "topic": "動作"}, {"id": 59, "word": "flower", "kk": "ˈflaʊɚ", "pos": "n.", "zh": "花", "example": "There is a flower on the desk.", "translation": "桌上有一朵花。", "level": 1, "topic": "自然"}, {"id": 60, "word": "follow", "kk": "ˈfɑlo", "pos": "v.", "zh": "跟隨；遵守", "example": "Please follow me.", "translation": "請跟著我。", "level": 2, "topic": "動作"}, {"id": 61, "word": "forget", "kk": "fɚˈɡɛt", "pos": "v.", "zh": "忘記", "example": "Do not forget your keys.", "translation": "不要忘記你的鑰匙。", "level": 1, "topic": "動作"}, {"id": 62, "word": "friendly", "kk": "ˈfrɛndlɪ", "pos": "adj.", "zh": "友善的", "example": "Our new teacher is friendly.", "translation": "我們的新老師很友善。", "level": 2, "topic": "形容詞"}, {"id": 63, "word": "future", "kk": "ˈfjutʃɚ", "pos": "n./adj.", "zh": "未來；將來的", "example": "What do you want to do in the future?", "translation": "你將來想做什麼？", "level": 2, "topic": "時間"}, {"id": 64, "word": "garden", "kk": "ˈɡɑrdən", "pos": "n.", "zh": "花園", "example": "My grandfather works in the garden.", "translation": "我祖父在花園裡工作。", "level": 1, "topic": "地點"}, {"id": 65, "word": "gift", "kk": "ɡɪft", "pos": "n.", "zh": "禮物", "example": "I bought a gift for my friend.", "translation": "我買了一份禮物給朋友。", "level": 1, "topic": "購物"}, {"id": 66, "word": "healthy", "kk": "ˈhɛlθɪ", "pos": "adj.", "zh": "健康的", "example": "Eating vegetables is healthy.", "translation": "吃蔬菜有益健康。", "level": 2, "topic": "健康"}, {"id": 67, "word": "heavy", "kk": "ˈhɛvɪ", "pos": "adj.", "zh": "重的", "example": "This bag is too heavy.", "translation": "這個袋子太重了。", "level": 1, "topic": "形容詞"}, {"id": 68, "word": "holiday", "kk": "ˈhɑləˌde", "pos": "n.", "zh": "假日；假期", "example": "We visit our grandparents on holidays.", "translation": "假日時我們會去看祖父母。", "level": 1, "topic": "時間"}, {"id": 69, "word": "important", "kk": "ɪmˈpɔrtənt", "pos": "adj.", "zh": "重要的", "example": "English is an important subject.", "translation": "英文是一門重要的科目。", "level": 1, "topic": "形容詞"}, {"id": 70, "word": "invite", "kk": "ɪnˈvaɪt", "pos": "v.", "zh": "邀請", "example": "I want to invite Amy to the party.", "translation": "我想邀請 Amy 參加派對。", "level": 2, "topic": "社交"}, {"id": 71, "word": "January", "kk": "ˈdʒænjuˌɛrɪ", "pos": "n.", "zh": "一月", "example": "The new year begins in January.", "translation": "新的一年從一月開始。", "level": 1, "topic": "時間"}, {"id": 72, "word": "journey", "kk": "ˈdʒɝnɪ", "pos": "n.", "zh": "旅程", "example": "We had a long journey.", "translation": "我們經歷了一段漫長的旅程。", "level": 2, "topic": "交通"}, {"id": 73, "word": "June", "kk": "dʒun", "pos": "n.", "zh": "六月", "example": "School ends in June.", "translation": "學校在六月結束學期。", "level": 1, "topic": "時間"}, {"id": 74, "word": "kitchen", "kk": "ˈkɪtʃən", "pos": "n.", "zh": "廚房", "example": "My father is in the kitchen.", "translation": "我爸爸在廚房裡。", "level": 1, "topic": "居家"}, {"id": 75, "word": "language", "kk": "ˈlæŋɡwɪdʒ", "pos": "n.", "zh": "語言", "example": "Chinese is my first language.", "translation": "中文是我的第一語言。", "level": 2, "topic": "學校"}, {"id": 76, "word": "laugh", "kk": "læf", "pos": "v./n.", "zh": "笑；笑聲", "example": "The joke makes everyone laugh.", "translation": "這個笑話讓大家都笑了。", "level": 1, "topic": "感受"}, {"id": 77, "word": "library", "kk": "ˈlaɪˌbrɛrɪ", "pos": "n.", "zh": "圖書館", "example": "I study in the library after school.", "translation": "我放學後在圖書館讀書。", "level": 1, "topic": "地點"}, {"id": 78, "word": "machine", "kk": "məˈʃin", "pos": "n.", "zh": "機器", "example": "This machine makes coffee.", "translation": "這台機器會煮咖啡。", "level": 2, "topic": "科技"}, {"id": 79, "word": "message", "kk": "ˈmɛsɪdʒ", "pos": "n.", "zh": "訊息", "example": "I got a message from my friend.", "translation": "我收到朋友傳來的訊息。", "level": 2, "topic": "社交"}, {"id": 80, "word": "minute", "kk": "ˈmɪnɪt", "pos": "n.", "zh": "分鐘", "example": "Wait a minute, please.", "translation": "請等一下。", "level": 1, "topic": "時間"}, {"id": 81, "word": "mountain", "kk": "ˈmaʊntən", "pos": "n.", "zh": "山", "example": "We climbed the mountain yesterday.", "translation": "我們昨天爬了那座山。", "level": 1, "topic": "自然"}, {"id": 82, "word": "museum", "kk": "mjuˈziəm", "pos": "n.", "zh": "博物館", "example": "The museum is closed on Mondays.", "translation": "博物館星期一休館。", "level": 2, "topic": "地點"}, {"id": 83, "word": "nature", "kk": "ˈnetʃɚ", "pos": "n.", "zh": "大自然", "example": "I love spending time in nature.", "translation": "我喜歡親近大自然。", "level": 2, "topic": "自然"}, {"id": 84, "word": "necessary", "kk": "ˈnɛsəˌsɛrɪ", "pos": "adj.", "zh": "必要的", "example": "Water is necessary for life.", "translation": "水對生命是必要的。", "level": 3, "topic": "形容詞"}, {"id": 85, "word": "October", "kk": "ɑkˈtobɚ", "pos": "n.", "zh": "十月", "example": "The weather gets cooler in October.", "translation": "十月天氣會變涼。", "level": 1, "topic": "時間"}, {"id": 86, "word": "outside", "kk": "ˌaʊtˈsaɪd", "pos": "adv./prep.", "zh": "在外面；外面", "example": "The children are playing outside.", "translation": "孩子們正在外面玩。", "level": 1, "topic": "位置"}, {"id": 87, "word": "patient", "kk": "ˈpeʃənt", "pos": "adj./n.", "zh": "有耐心的；病人", "example": "You should be patient with children.", "translation": "你對孩子應該有耐心。", "level": 3, "topic": "形容詞"}, {"id": 88, "word": "perhaps", "kk": "pɚˈhæps", "pos": "adv.", "zh": "或許；可能", "example": "Perhaps he is at home.", "translation": "他或許在家。", "level": 2, "topic": "副詞"}, {"id": 89, "word": "popular", "kk": "ˈpɑpjəlɚ", "pos": "adj.", "zh": "受歡迎的；流行的", "example": "Basketball is popular at our school.", "translation": "籃球在我們學校很受歡迎。", "level": 2, "topic": "形容詞"}, {"id": 90, "word": "practice", "kk": "ˈpræktɪs", "pos": "n./v.", "zh": "練習", "example": "You need more practice.", "translation": "你需要更多練習。", "level": 2, "topic": "學校"}, {"id": 91, "word": "prepare", "kk": "prɪˈpɛr", "pos": "v.", "zh": "準備", "example": "I prepare breakfast for my family.", "translation": "我為家人準備早餐。", "level": 2, "topic": "動作"}, {"id": 92, "word": "question", "kk": "ˈkwɛstʃən", "pos": "n.", "zh": "問題", "example": "Do you have any questions?", "translation": "你有任何問題嗎？", "level": 1, "topic": "學校"}, {"id": 93, "word": "remember", "kk": "rɪˈmɛmbɚ", "pos": "v.", "zh": "記得", "example": "Please remember my name.", "translation": "請記住我的名字。", "level": 1, "topic": "思考"}, {"id": 94, "word": "restaurant", "kk": "ˈrɛstəˌrɑnt", "pos": "n.", "zh": "餐廳", "example": "We had dinner at a new restaurant.", "translation": "我們在一家新餐廳吃晚餐。", "level": 2, "topic": "食物"}, {"id": 95, "word": "return", "kk": "rɪˈtɝn", "pos": "v./n.", "zh": "返回；歸還", "example": "I will return home before dark.", "translation": "我會在天黑前回家。", "level": 2, "topic": "動作"}, {"id": 96, "word": "science", "kk": "ˈsaɪəns", "pos": "n.", "zh": "科學", "example": "Science is my favorite subject.", "translation": "科學是我最喜歡的科目。", "level": 1, "topic": "學校"}, {"id": 97, "word": "September", "kk": "sɛpˈtɛmbɚ", "pos": "n.", "zh": "九月", "example": "The new semester starts in September.", "translation": "新學期在九月開始。", "level": 1, "topic": "時間"}, {"id": 98, "word": "special", "kk": "ˈspɛʃəl", "pos": "adj.", "zh": "特別的", "example": "Today is a special day.", "translation": "今天是特別的一天。", "level": 1, "topic": "形容詞"}, {"id": 99, "word": "straight", "kk": "stret", "pos": "adj./adv.", "zh": "直的；直接地", "example": "Go straight and turn left.", "translation": "直走然後左轉。", "level": 2, "topic": "方向"}, {"id": 100, "word": "surprise", "kk": "sɚˈpraɪz", "pos": "n./v.", "zh": "驚喜；使驚訝", "example": "The party was a big surprise.", "translation": "這場派對是一個大驚喜。", "level": 2, "topic": "感受"}, {"id": 101, "word": "temperature", "kk": "ˈtɛmprətʃɚ", "pos": "n.", "zh": "溫度", "example": "The temperature is very high today.", "translation": "今天氣溫很高。", "level": 3, "topic": "天氣"}, {"id": 102, "word": "thirsty", "kk": "ˈθɝstɪ", "pos": "adj.", "zh": "口渴的", "example": "I am thirsty. Can I have some water?", "translation": "我口渴了，可以給我一些水嗎？", "level": 1, "topic": "感受"}, {"id": 103, "word": "through", "kk": "θru", "pos": "prep./adv.", "zh": "穿過；通過", "example": "We walked through the park.", "translation": "我們穿過公園。", "level": 2, "topic": "位置"}, {"id": 104, "word": "together", "kk": "təˈɡɛðɚ", "pos": "adv.", "zh": "一起", "example": "Let's study together.", "translation": "我們一起讀書吧。", "level": 1, "topic": "社交"}, {"id": 105, "word": "usually", "kk": "ˈjuʒʊəlɪ", "pos": "adv.", "zh": "通常", "example": "I usually walk to school.", "translation": "我通常走路上學。", "level": 1, "topic": "日常"}, {"id": 106, "word": "vacation", "kk": "veˈkeʃən", "pos": "n.", "zh": "假期", "example": "We went to Tainan on vacation.", "translation": "我們假期去了台南。", "level": 1, "topic": "時間"}, {"id": 107, "word": "vegetable", "kk": "ˈvɛdʒtəbəl", "pos": "n.", "zh": "蔬菜", "example": "You should eat more vegetables.", "translation": "你應該多吃蔬菜。", "level": 1, "topic": "食物"}, {"id": 108, "word": "weather", "kk": "ˈwɛðɚ", "pos": "n.", "zh": "天氣", "example": "How is the weather today?", "translation": "今天天氣如何？", "level": 1, "topic": "天氣"}, {"id": 109, "word": "wonderful", "kk": "ˈwʌndɚfəl", "pos": "adj.", "zh": "精彩的；極好的", "example": "We had a wonderful time.", "translation": "我們度過了美好的時光。", "level": 2, "topic": "形容詞"}, {"id": 110, "word": "without", "kk": "wɪˈðaʊt", "pos": "prep.", "zh": "沒有；缺乏", "example": "I cannot live without water.", "translation": "沒有水我無法生存。", "level": 2, "topic": "介系詞"}, {"id": 111, "word": "yesterday", "kk": "ˈjɛstɚˌde", "pos": "n./adv.", "zh": "昨天", "example": "I saw him yesterday.", "translation": "我昨天見到他。", "level": 1, "topic": "時間"}];
+const STORE_KEY = "wordQuestJuniorV1";
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+const freshDaily=()=>({date:todayKey(),answered:0,correct:0,memorized:{},favoritesAdded:0});
+const fresh=()=>({xp:0,answered:0,correct:0,wrong:{},mastered:{},seen:[],favorites:{},studyCounts:{},daily:freshDaily()});
+let state;
+try{state=JSON.parse(localStorage.getItem(STORE_KEY))||fresh();}catch(e){state=fresh();}
+state.favorites ||= {};state.studyCounts ||= {};state.wrong ||= {};state.mastered ||= {};state.seen ||= [];
+if(!state.daily||state.daily.date!==todayKey())state.daily=freshDaily();
+function save(){localStorage.setItem(STORE_KEY,JSON.stringify(state));renderStats();renderDaily();}
+function renderStats(){
+ document.getElementById("xp").textContent=state.xp||0;
+ document.getElementById("answered").textContent=state.answered||0;
+ document.getElementById("mastered").textContent=Object.keys(state.mastered).filter(k=>state.mastered[k]).length;
+ document.getElementById("wrongCount").textContent=Object.keys(state.wrong).length;
+}
+function renderDaily(){
+ if(!state.daily||state.daily.date!==todayKey())state.daily=freshDaily();
+ const d=state.daily;
+ $("todayDate").textContent=new Date().toLocaleDateString("zh-TW",{month:"numeric",day:"numeric",weekday:"short"});
+ $("todayAnswered").textContent=d.answered||0;$("todayCorrect").textContent=d.correct||0;
+ $("todayMemorized").textContent=Object.keys(d.memorized||{}).length;
+ $("todayFavorites").textContent=d.favoritesAdded||0;
+}
+let current=null, answeredCurrent=false, roundN=0, roundDone=0, roundCorrect=0, pool=[];
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function startRound(){
+ roundN=10;roundDone=0;roundCorrect=0;
+ pool=shuffle(WORDS);
+ $("roundEnd").hidden=true;$("questionArea").hidden=false;
+ nextQuestion();
+}
+function nextQuestion(){
+ answeredCurrent=false;
+ if(roundDone>=roundN){showRoundEnd();return;}
+ if(pool.length===0)pool=shuffle(WORDS);
+ current=pool.pop();
+ $("roundLabel").textContent=`LEVEL 1 · 英文選中文　｜　第 ${roundDone+1} / ${roundN} 題`;
+ $("progress").style.width=(roundDone/roundN*100)+"%";
+ $("word").textContent=current.word;
+ $("phonetic").textContent="/ "+current.kk+" /";
+ $("pos").textContent=current.pos;
+ $("feedback").innerHTML="";
+ $("next").hidden=true;
+ const distractors=shuffle(WORDS.filter(w=>w.id!==current.id && w.zh!==current.zh)).slice(0,2);
+ const opts=shuffle([current,...distractors]);
+ $("choices").innerHTML="";
+ opts.forEach(w=>{
+  const b=document.createElement("button");b.className="choice";b.textContent=w.zh;
+  b.addEventListener("click",()=>choose(w,b));$("choices").appendChild(b);
+ });
+}
+function choose(selected,button){
+ if(answeredCurrent)return;answeredCurrent=true;
+ const correct=selected.id===current.id;
+ [...$("choices").children].forEach(b=>{b.disabled=true;if(b.textContent===current.zh)b.classList.add("correct");});
+ if(correct){
+  button.classList.add("correct");roundCorrect++;state.correct++;state.xp+=10;
+  state.mastered[current.id]=true;
+  $("feedback").className="feedback good";
+  $("feedback").innerHTML="✨ 答對了！獲得 10 XP。"+detailHTML();
+ }else{
+  button.classList.add("wrong");
+  const old=state.wrong[current.id]||{count:0,mastered:false};
+  state.wrong[current.id]={count:old.count+1,lastWrong:new Date().toLocaleDateString("zh-TW"),mastered:false};
+  delete state.mastered[current.id];
+  $("feedback").className="feedback bad";
+  $("feedback").innerHTML="再加油！正確答案是「"+escapeHTML(current.zh)+"」。"+detailHTML();
+ }
+ state.answered++;state.daily.answered++;if(correct)state.daily.correct++;roundDone++;state.seen.push(current.id);save();renderWrong();renderLibrary();
+ $("next").hidden=false;
+}
+function detailHTML(){
+ return `<div class="example"><b>例句：</b>${escapeHTML(current.example)}<br><b>翻譯：</b>${escapeHTML(current.translation)}</div>`;
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showRoundEnd(){
+ $("questionArea").hidden=true;$("roundEnd").hidden=false;
+ $("progress").style.width="100%";
+ $("roundEnd").innerHTML=`<div style="text-align:center;padding:22px 4px"><div style="font-size:42px">🏆</div><h2 style="color:var(--navy)">本回合完成！</h2><div style="font-size:26px;font-weight:800">${roundCorrect} / ${roundN}</div><p>答對 ${roundCorrect} 題，獲得 ${roundCorrect*10} XP</p><button class="primary" id="again">再挑戰一回合</button></div>`;
+ $("again").onclick=startRound;
+}
+function renderWrong(filter="all"){
+ const box=$("wrongList");box.innerHTML="";
+ let entries=Object.entries(state.wrong).map(([id,v])=>({word:WORDS.find(w=>w.id==id),...v})).filter(x=>x.word);
+ if(filter==="review")entries=entries.filter(x=>!x.mastered);
+ if(filter==="mastered")entries=entries.filter(x=>x.mastered);
+ entries.sort((a,b)=>b.count-a.count);
+ if(!entries.length){box.innerHTML='<div class="empty">🎉 目前沒有符合條件的錯題！<br>繼續挑戰，遇到不熟的單字會自動收錄。</div>';return;}
+ entries.forEach(x=>{
+  const d=document.createElement("div");d.className="item";
+  d.innerHTML=`<div class="itemtop"><div><span class="itemword">${escapeHTML(x.word.word)}</span> <span class="small">/${escapeHTML(x.word.kk)}/</span></div><span class="tag">答錯 ${x.count} 次</span></div><p>${escapeHTML(x.word.pos)}・${escapeHTML(x.word.zh)}</p><p>最近答錯：${escapeHTML(x.lastWrong||"—")}</p><div class="row" style="margin-top:10px"><button class="secondary" data-review="${x.word.id}">再測這個字</button><button class="secondary" data-master="${x.word.id}">${x.mastered?"取消熟悉":"標記已熟悉"}</button></div>`;
+  box.appendChild(d);
+ });
+ box.querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>{const w=WORDS.find(x=>x.id==b.dataset.review);startSingle(w);switchTab("quiz");});
+ box.querySelectorAll("[data-master]").forEach(b=>b.onclick=()=>{const id=b.dataset.master;state.wrong[id].mastered=!state.wrong[id].mastered;if(state.wrong[id].mastered)state.mastered[id]=true;else delete state.mastered[id];save();renderWrong(document.querySelector("#wrongFilters .active").dataset.filter);});
+}
+function startSingle(w){
+ current=w;roundN=1;roundDone=0;roundCorrect=0;pool=[];
+ $("roundEnd").hidden=true;$("questionArea").hidden=false;nextQuestionSingle();
+}
+function nextQuestionSingle(){
+ answeredCurrent=false;current= current || WORDS[0];
+ $("roundLabel").textContent="錯題複習 · 英文選中文";$("progress").style.width="0%";
+ $("word").textContent=current.word;$("phonetic").textContent="/ "+current.kk+" /";$("pos").textContent=current.pos;
+ $("feedback").innerHTML="";$("next").hidden=true;
+ const opts=shuffle([current,...shuffle(WORDS.filter(w=>w.id!==current.id&&w.zh!==current.zh)).slice(0,2)]);
+ $("choices").innerHTML="";
+ opts.forEach(w=>{const b=document.createElement("button");b.className="choice";b.textContent=w.zh;b.onclick=()=>{if(answeredCurrent)return;answeredCurrent=true;[...$("choices").children].forEach(x=>{x.disabled=true;if(x.textContent===current.zh)x.classList.add("correct")});if(w.id===current.id){b.classList.add("correct");state.xp+=10;state.correct++;state.mastered[current.id]=true;if(state.wrong[current.id])state.wrong[current.id].mastered=true;$("feedback").className="feedback good";$("feedback").innerHTML="答對了！+10 XP。"+detailHTML()}else{b.classList.add("wrong");let v=state.wrong[current.id]||{count:0};state.wrong[current.id]={...v,count:v.count+1,lastWrong:new Date().toLocaleDateString("zh-TW"),mastered:false};delete state.mastered[current.id];$("feedback").className="feedback bad";$("feedback").innerHTML="正確答案："+escapeHTML(current.zh)+"。"+detailHTML()}state.answered++;save();renderWrong();$("next").hidden=false;};$("choices").appendChild(b);});
+ $("next").textContent="回到單字挑戰";$("next").onclick=()=>{current=null;startRound();};
+}
+let libraryLevel=0,libraryFolder="all",libraryQuery="";
+function renderLibrary(){
+ const box=$("libraryList");box.innerHTML="";
+ const q=(libraryQuery||"").trim().toLowerCase();
+ let list=WORDS.filter(w=>!libraryLevel||w.level===libraryLevel);
+ if(libraryFolder==="favorites")list=list.filter(w=>!!state.favorites[w.id]);
+ if(q)list=list.filter(w=>w.word.toLowerCase().includes(q)||w.zh.toLowerCase().includes(q));
+ $("librarySummary").textContent=`目前收錄 ${WORDS.length} 個單字・已收藏 ${Object.keys(state.favorites).filter(k=>state.favorites[k]).length} 個。`;
+ $("favoriteCount").textContent=Object.keys(state.favorites).filter(k=>state.favorites[k]).length;
+ if(!list.length){box.innerHTML='<div class="empty">找不到符合條件的單字。</div>';return;}
+ list.forEach(w=>{
+  const n=state.studyCounts[w.id]||0,f=!!state.favorites[w.id],d=document.createElement("div");d.className="item";
+  d.innerHTML=`<div class="itemtop"><div><span class="itemword">${escapeHTML(w.word)}</span> <span class="tag">程度 ${w.level}・${escapeHTML(w.topic)}</span></div><div class="item-actions"><span class="memory-count">背過 ${n} 次</span><button class="icon-btn star ${f?"":"off"}" data-star="${w.id}">${f?"★":"☆"}</button></div></div><p>/${escapeHTML(w.kk)}/　${escapeHTML(w.pos)}　${escapeHTML(w.zh)}</p><p>${escapeHTML(w.example)}<br>${escapeHTML(w.translation)}</p><button class="icon-btn" data-memorize="${w.id}" style="margin-top:8px">＋ 背過一次</button>`;
+  box.appendChild(d);
+ });
+ box.querySelectorAll("[data-memorize]").forEach(b=>b.onclick=()=>{const id=b.dataset.memorize;state.studyCounts[id]=(state.studyCounts[id]||0)+1;state.daily.memorized[id]=(state.daily.memorized[id]||0)+1;save();renderLibrary();});
+ box.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{const id=b.dataset.star;if(state.favorites[id])delete state.favorites[id];else{state.favorites[id]=true;state.daily.favoritesAdded=(state.daily.favoritesAdded||0)+1;}save();renderLibrary();});
+}
+function switchTab(name){
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+ ["quiz","wrong","library"].forEach(id=>$(id).hidden=id!==name);
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+document.querySelectorAll("#wrongFilters button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#wrongFilters button").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderWrong(b.dataset.filter);});
+document.querySelectorAll("#levelFilters button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#levelFilters button").forEach(x=>x.classList.remove("active"));b.classList.add("active");libraryLevel=Number(b.dataset.level);renderLibrary();});
+document.querySelectorAll("#libraryFolders button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#libraryFolders button").forEach(x=>x.classList.remove("active"));b.classList.add("active");libraryFolder=b.dataset.folder;renderLibrary();});
+$("librarySearch").addEventListener("input",e=>{libraryQuery=e.target.value;renderLibrary();});
+$("next").onclick=()=>{current=null;nextQuestion();};
+renderStats();renderDaily();renderWrong();renderLibrary();startRound();
+</script>
+</body></html>
